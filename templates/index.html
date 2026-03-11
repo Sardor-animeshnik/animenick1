@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Nick Generator | Pro Edition</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        .neon-text-primary {
+            text-shadow: 0 0 10px #a855f7, 0 0 20px #a855f7, 0 0 30px #a855f7;
+            color: #ffffff;
+        }
+
+        .sakura-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+
+        .sakura-petal {
+            position: absolute;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            border-radius: 15px 0px 15px 0px;
+            opacity: 0.3;
+            animation: fall linear infinite, sway ease-in-out infinite alternate;
+        }
+
+        @keyframes fall {
+            0% { top: -10%; transform: rotate(0deg); }
+            100% { top: 110%; transform: rotate(720deg); }
+        }
+
+        @keyframes sway {
+            0% { transform: translateX(0px) rotate(0deg); }
+            100% { transform: translateX(50px) rotate(45deg); }
+        }
+
+        .cyber-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(168, 85, 247, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(168, 85, 247, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            transform: perspective(500px) rotateX(60deg) translateY(-50px);
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        .nick-card {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .nick-card:hover {
+            border-color: #a855f7;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+            transform: scale(1.05);
+        }
+
+        .jp-font { font-family: 'Noto Sans JP', sans-serif; }
+        
+        .glow-btn {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+            transition: 0.3s;
+        }
+        .glow-btn:hover {
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.8);
+            background: #a855f7;
+            color: white;
+        }
+
+        /* Maxsus shrift effektlari uchun */
+        .fancy-font { letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+    <div id="sakura-root" class="sakura-container"></div>
+    <div class="cyber-grid"></div>
+
+    <div class="relative z-10 flex flex-col items-center pb-20 px-4">
+        <header class="mt-16 mb-12 text-center">
+            <h1 class="text-6xl md:text-8xl font-black mb-4 neon-text-primary italic tracking-tighter uppercase">
+                SHINOBI GEN
+            </h1>
+            <p class="text-purple-400 font-mono tracking-[0.6em] text-xs md:text-sm">
+                SYSTEM STATUS: OVERDRIVE ACTIVE
+            </p>
+        </header>
+
+        <div class="w-full max-w-2xl mb-16">
+            <div class="flex bg-black border-2 border-purple-900 rounded-lg overflow-hidden focus-within:border-purple-500 transition-all">
+                <input
+                    id="nickInput"
+                    type="text"
+                    placeholder="USERNAME..."
+                    class="w-full bg-transparent text-white text-2xl px-6 py-5 outline-none font-bold tracking-widest"
+                    maxlength="12"
+                >
+                <button id="generateBtn" class="px-8 bg-purple-900/40 text-purple-300 glow-btn flex items-center gap-2 font-bold">
+                    GENERATE
+                </button>
+            </div>
+            <p class="text-center mt-4 text-gray-600 text-[10px] font-mono tracking-widest uppercase">Input your name to start the ritual</p>
+        </div>
+
+        <div id="loading" class="hidden flex flex-col items-center gap-4 py-20">
+            <div class="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-purple-500 font-mono text-xs animate-pulse">ANALYZING SOUL RESONANCE...</p>
+        </div>
+
+        <div id="resultsGrid" class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Cards will be injected here -->
+        </div>
+    </div>
+
+    <script>
+        // Sakura initialization
+        const sakuraRoot = document.getElementById('sakura-root');
+        for (let i = 0; i < 40; i++) {
+            const petal = document.createElement('div');
+            petal.className = 'sakura-petal';
+            petal.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 10 + 5 + 'px';
+            petal.style.width = size;
+            petal.style.height = size;
+            petal.style.animationDuration = (Math.random() * 5 + 5) + 's, ' + (Math.random() * 3 + 2) + 's';
+            petal.style.animationDelay = '-' + (Math.random() * 5) + 's, 0s';
+            sakuraRoot.appendChild(petal);
+        }
+
+        const input = document.getElementById('nickInput');
+        const btn = document.getElementById('generateBtn');
+        const grid = document.getElementById('resultsGrid');
+        const loading = document.getElementById('loading');
+
+        const styles = [
+            { title: "NINJA ELITE", color: "from-emerald-500/20" },
+            { title: "SAMURAI SPIRIT", color: "from-red-600/20" },
+            { title: "MANGA TITAN", color: "from-yellow-500/20" },
+            { title: "DARK VOID", color: "from-indigo-600/20" },
+            { title: "KAWAII NEKO", color: "from-pink-500/20" },
+            { title: "CYBER PUNK", color: "from-cyan-500/20" },
+            { title: "MYSTIC SAGE", color: "from-blue-500/20" },
+            { title: "DEMON KING", color: "from-purple-800/20" }
+        ];
+
+        // Murakkab niklarni generatsiya qilish funksiyasi
+        function createComplexNicks(name) {
+            const n = name.toUpperCase();
+            const low = name.toLowerCase();
+            const cap = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+            
+            // Simvollar lug'ati
+            const symbols = ["⚡", "⚔️", "🔥", "❄️", "💠", "⛩️", "🉐", "👺", "💀", "🌀", "⭐", "🌙"];
+            const r = () => symbols[Math.floor(Math.random() * symbols.length)];
+
+            return [
+                { nick: `影『${n}』`, sub: `Kage no ${cap}`, tag: "SHINOBI" },
+                { nick: `⚔️ ${n}・DONO`, sub: `Legendary Blade`, tag: "SAMURAI" },
+                { nick: `『 ${cap} 』龙`, sub: `Dragon Emperor`, tag: "TITAN" },
+                { nick: `† ${n} † 悪魔`, sub: `Abyssal Presence`, tag: "VILLAIN" },
+                { nick: `✿ ${cap}-chan ✿`, sub: `Pure Energy`, tag: "KAWAII" },
+                { nick: `[ ${n} ]_EXE`, sub: `Neon System 404`, tag: "CYBER" },
+                { nick: `❂ SAGE・${n} ❂`, sub: `Six Paths Power`, tag: "MYSTIC" },
+                { nick: `LUCIFER_${n}`, sub: `Demon Lord Aura`, tag: "GOD" }
+            ];
+        }
+
+        function render() {
+            const name = input.value.trim() || "RAITO";
+            grid.innerHTML = '';
+            loading.classList.remove('hidden');
+
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                const complexNicks = createComplexNicks(name);
+
+                complexNicks.forEach((item, i) => {
+                    const card = document.createElement('div');
+                    card.className = 'nick-card p-6 rounded-xl flex flex-col justify-between relative overflow-hidden';
+                    
+                    card.innerHTML = `
+                        <div class="absolute top-0 right-0 p-2 opacity-10 font-black text-4xl italic">${item.tag}</div>
+                        <div class="absolute inset-0 bg-gradient-to-br ${styles[i].color} to-transparent opacity-50"></div>
+                        
+                        <div class="relative z-10">
+                            <span class="text-[9px] font-mono text-purple-400 tracking-[0.3em] uppercase mb-4 block">
+                                ${styles[i].title} // SECURED
+                            </span>
+                            <h3 class="text-2xl md:text-3xl font-black mb-2 jp-font tracking-tight text-white drop-shadow-lg">
+                                ${item.nick}
+                            </h3>
+                            <p class="text-[10px] text-gray-500 font-mono tracking-widest italic uppercase">
+                                > ${item.sub}
+                            </p>
+                        </div>
+
+                        <div class="flex gap-2 mt-8 relative z-10">
+                            <button onclick="copyToClipboard('${item.nick}')" class="flex-1 py-2 bg-purple-900/20 border border-purple-500/30 text-[10px] font-bold tracking-widest hover:bg-purple-500 hover:text-white transition-all uppercase">
+                                COPY
+                            </button>
+                            <button onclick="downloadAsImage('${item.nick}', '${styles[i].title}')" class="p-2 bg-white/5 border border-white/10 hover:bg-white/20 text-white transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            </button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }, 800);
+        }
+
+        window.copyToClipboard = (text) => {
+            navigator.clipboard.writeText(text);
+            const msg = document.createElement('div');
+            msg.className = 'fixed bottom-10 left-1/2 -translate-x-1/2 bg-purple-600 text-white px-6 py-2 rounded-full font-bold text-xs tracking-widest z-50 animate-bounce';
+            msg.innerText = 'COPIED TO CLIPBOARD';
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 2000);
+        };
+
+        window.downloadAsImage = (nick, style) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200; canvas.height = 630;
+            const ctx = canvas.getContext('2d');
+
+            // Dark Background
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Neon Border
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+
+            // Text Styles
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#a855f7';
+            ctx.font = 'bold 40px Orbitron';
+            ctx.fillText(style.toUpperCase() + ' ARCHIVE', canvas.width/2, 150);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 100px Arial';
+            ctx.fillText(nick, canvas.width/2, 340);
+
+            ctx.fillStyle = '#444';
+            ctx.font = '20px Orbitron';
+            ctx.fillText('GENERATED BY SHINOBI SYSTEM v4.0', canvas.width/2, 550);
+
+            const link = document.createElement('a');
+            link.download = `Shinobi_${nick}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        };
+
+        btn.addEventListener('click', render);
+        input.addEventListener('keypress', (e) => e.key === 'Enter' && render());
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
